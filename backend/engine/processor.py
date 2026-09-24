@@ -2,9 +2,7 @@ import re
 from functools import lru_cache
 
 import spacy
-from lemminflect import getInflection
 from nltk.corpus import wordnet as wn
-from wordfreq import zipf_frequency
 
 PROTECTED_TOKEN_RE = re.compile(r"__PL_PROTECTED_\d+__")
 PHRASE_TOKEN_RE = re.compile(r"__PL_PHRASE_\d+__")
@@ -115,8 +113,6 @@ class NLPProcessor:
         return best if best_score >= 1 else None
 
     def wordnet_candidates(self, token):
-        # WordNet is deliberately kept conservative in the paraphraser.
-        # The Word Finder feature will be able to expose more candidates later.
         if token.pos_ not in {"ADJ", "ADV"}:
             return []
 
@@ -207,7 +203,6 @@ class NLPProcessor:
     def transform(self, doc, style="academic", strength="standard"):
         from .rules import candidate_replacements, sentence_rewrite
 
-        # Sentence-level templates have priority because they preserve context.
         if len(list(doc.sents)) == 1:
             sentence = next(doc.sents).text.strip()
             template = sentence_rewrite(sentence, style, strength)
@@ -255,19 +250,27 @@ class NLPProcessor:
             if curated:
                 candidate = self._safe_candidate(curated[0][0])
                 if candidate and not self._same_spelling_variant(token.text, candidate):
-                    inflected = getInflection(candidate, tag=token.tag_)
+                    inflected = []
+                    try:
+                        from lemminflect import getInflection
+                        inflected = getInflection(candidate, tag=token.tag_)
+                    except Exception:
+                        inflected = []
                     replacement = inflected[0] if inflected else candidate
                     replacement = self._preserve_case(token.text, replacement)
 
-            # WordNet remains fallback-only and only for a unique safe adjective/adverb.
             if replacement is None and strength == "strong":
                 candidates = self.wordnet_candidates(token)
                 if len(candidates) == 1:
                     candidate = candidates[0]
-                    if zipf_frequency(candidate, "en") >= 4.2:
+                    inflected = []
+                    try:
+                        from lemminflect import getInflection
                         inflected = getInflection(candidate, tag=token.tag_)
-                        replacement = inflected[0] if inflected else candidate
-                        replacement = self._preserve_case(token.text, replacement)
+                    except Exception:
+                        inflected = []
+                    replacement = inflected[0] if inflected else candidate
+                    replacement = self._preserve_case(token.text, replacement)
 
             if replacement and replacement.lower() != token.text.lower():
                 output.append(replacement)
@@ -286,5 +289,4 @@ class NLPProcessor:
 
         rewritten = "".join(output).strip()
         rewritten, phrase_changes = self._restore_phrases(rewritten, phrase_tokens)
-
         return rewritten, phrase_changes + changes
