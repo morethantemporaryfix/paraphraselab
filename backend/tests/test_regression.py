@@ -33,9 +33,24 @@ def test_quote_preserved():
     assert "contends" in r["paraphrase"]
 
 def test_concise_rules():
-    text = "In order to improve organisational performance, managers need to make use of effective systems and processes."
+    text = "In order to improve organisational performance, managers are able to make use of effective systems and processes."
     r = run(text, style="concise")
-    assert r["paraphrase"] == "To improve organisational performance, managers need to use effective systems and processes."
+    assert r["paraphrase"] == "To improve organisational performance, managers can use effective systems and processes."
+
+def test_paragraph_processing():
+    text = (
+        "The company needs to improve its processes to get better results. "
+        "The findings indicate that organisational culture has a significant influence on employee performance."
+    )
+    r = run(text)
+    assert r["sentence_count"] == 2
+    assert "enhance" in r["paraphrase"]
+    assert "substantial effect" in r["paraphrase"]
+
+def test_word_finder_academic():
+    r = ENGINE.word_finder("important", style="academic", context="This is an important finding.")
+    words = {item["word"].lower() for item in r["candidates"]}
+    assert "significant" in words
 
 def test_no_known_wordnet_regressions():
     bad = ["party", "finish", "groceries", "lines", "operation", "operations", "schemes", "unsure"]
