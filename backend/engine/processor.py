@@ -269,6 +269,8 @@ class NLPProcessor:
     def transform(self, doc, style="academic", strength="standard"):
         from .rules import candidate_replacements
 
+        changes = []
+
         phrase_working, phrase_tokens = self._apply_phrase_rules(
             doc.text, style, strength
         )
