@@ -7,6 +7,20 @@ class Paraphraser:
         self.processor = NLPProcessor()
         self.ready = self.processor.ready
 
+    def _request_kwargs(
+        self,
+        style,
+        strength,
+        preserve_citations,
+        preserve_quotes,
+    ):
+        return {
+            "style": style,
+            "strength": strength,
+            "preserve_citations": preserve_citations,
+            "preserve_quotes": preserve_quotes,
+        }
+
     def paraphrase(
         self,
         text,
@@ -39,5 +53,6 @@ class Paraphraser:
             "style": style,
             "strength": strength,
             "changes": changes,
+            "sentence_count": len(list(self.processor.parse(protected["working_text"]).sents)),
             "engine": f"deterministic-nlp-v{ENGINE_VERSION}",
         }
