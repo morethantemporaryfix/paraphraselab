@@ -127,7 +127,7 @@ class Paraphraser:
 
         # Then WordNet candidates from the context-sensitive token.
         if token:
-            wn_candidates = self.wordnet_candidates(token)
+            wn_candidates = self.processor.wordnet_candidates(token)
             for candidate in wn_candidates:
                 if candidate.lower() not in seen:
                     candidates.append({
@@ -141,17 +141,17 @@ class Paraphraser:
             # supported POS categories, with the POS filter when supplied.
             allowed_pos = [pos] if pos else ["ADJ", "ADV", "NOUN", "VERB"]
             for requested_pos in allowed_pos:
-                wn_pos = self._wordnet_pos(requested_pos)
+                wn_pos = self.processor._wordnet_pos(requested_pos)
                 if not wn_pos:
                     continue
                 for synset in wn.synsets(word.lower(), pos=wn_pos)[:4]:
                     for lemma in synset.lemmas():
-                        candidate = self._safe_candidate(lemma.name())
+                        candidate = self.processor._safe_candidate(lemma.name())
                         if not candidate or candidate.lower() == word.lower():
                             continue
                         if candidate.lower() in seen:
                             continue
-                        if self._same_spelling_variant(word, candidate):
+                        if self.processor._same_spelling_variant(word, candidate):
                             continue
                         candidates.append({
                             "word": candidate,
