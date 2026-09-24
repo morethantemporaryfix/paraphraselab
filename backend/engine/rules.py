@@ -1,10 +1,12 @@
 import re
 
+# Hand-vetted transformations are the primary source of paraphrases.
+# WordNet is only a candidate generator for conservative adjective/adverb cases.
 CURATED = {
     "academic": {
         "show": ["demonstrate", "indicate"],
         "help": ["facilitate", "support"],
-        "use": ["employ"],
+        "use": ["employ", "utilise"],
         "important": ["significant", "substantial"],
         "change": ["modify", "alter"],
         "improve": ["enhance"],
@@ -15,14 +17,27 @@ CURATED = {
         "get": ["obtain", "acquire"],
         "make": ["create", "develop"],
         "give": ["provide", "present"],
-        "need": ["require"],
-        "helpful": ["beneficial", "useful"],
-        "big": ["substantial"],
+        "helpful": ["beneficial"],
         "many": ["numerous"],
-        "because": ["since"],
         "idea": ["concept"],
         "problem": ["issue"],
         "result": ["outcome"],
+        "argue": ["contend", "maintain"],
+        "suggest": ["propose"],
+        "increase": ["rise"],
+        "decrease": ["decline", "reduce"],
+        "examine": ["investigate"],
+        "understand": ["comprehend"],
+        "discuss": ["consider", "examine"],
+        "consider": ["examine"],
+        "develop": ["formulate"],
+        "build": ["develop"],
+        "support": ["reinforce"],
+        "effective": ["successful", "effective"],
+        "clear": ["apparent"],
+        "common": ["prevalent"],
+        "large": ["substantial"],
+        "small": ["limited"],
     },
     "formal": {
         "show": ["demonstrate"],
@@ -32,27 +47,39 @@ CURATED = {
         "start": ["commence"],
         "make": ["create"],
         "give": ["provide"],
-        "need": ["require"],
         "but": ["however"],
         "so": ["therefore"],
+        "argue": ["contend"],
+        "look": ["examine"],
+        "explain": ["clarify"],
+        "change": ["modify"],
+        "improve": ["enhance"],
     },
     "clear": {
+        "demonstrate": ["show"],
+        "indicate": ["show"],
         "utilise": ["use"],
+        "utilize": ["use"],
         "approximately": ["about"],
         "obtain": ["get"],
         "commence": ["start"],
-        "demonstrate": ["show"],
         "facilitate": ["help"],
+        "numerous": ["many"],
+        "prevalent": ["common"],
     },
     "concise": {
         "approximately": ["about"],
         "increasingly": ["more"],
         "numerous": ["many"],
         "demonstrate": ["show"],
+        "utilise": ["use"],
+        "in order to": ["to"],
     },
     "detailed": {},
 }
 
+# Phrase transformations happen before word-level changes and are protected
+# so that the words introduced by a phrase rule are not immediately changed again.
 PHRASES = [
     (r"\bin order to\b", "to"),
     (r"\bdue to the fact that\b", "because"),
@@ -62,7 +89,7 @@ PHRASES = [
     (r"\bin relation to\b", "regarding"),
     (r"\bin the event that\b", "if"),
     (r"\bfor the purpose of\b", "to"),
-    (r"\ba significant amount of\b", "a substantial amount of"),
+    (r"\bmake use of\b", "use"),
     (r"\bthe findings indicate that\b", "the results suggest that"),
     (r"\bthe findings show that\b", "the results demonstrate that"),
     (r"\bthis study aims to\b", "this study seeks to"),
@@ -71,9 +98,32 @@ PHRASES = [
     (r"\bhas a significant impact on\b", "substantially affects"),
 ]
 
+# Do not let lexical resources silently change spelling conventions.
+SPELLING_VARIANTS = {
+    frozenset(("organisational", "organizational")),
+    frozenset(("organisation", "organization")),
+    frozenset(("organisationally", "organizationally")),
+    frozenset(("behaviour", "behavior")),
+    frozenset(("analyse", "analyze")),
+    frozenset(("analyses", "analyzes")),
+    frozenset(("analysed", "analyzed")),
+    frozenset(("realise", "realize")),
+    frozenset(("realised", "realized")),
+    frozenset(("recognise", "recognize")),
+    frozenset(("recognised", "recognized")),
+    frozenset(("utilise", "utilize")),
+    frozenset(("centre", "center")),
+    frozenset(("labour", "labor")),
+    frozenset(("colour", "color")),
+    frozenset(("programme", "program")),
+}
+
+def is_spelling_variant(a, b):
+    return frozenset((a.lower(), b.lower())) in SPELLING_VARIANTS
+
 def phrase_replacements(style, strength):
     if strength == "light":
-        return PHRASES[:4]
+        return PHRASES[:8]
     return PHRASES
 
 def candidate_replacements(word, lemma, pos, style="academic", strength="standard"):
@@ -83,16 +133,15 @@ def candidate_replacements(word, lemma, pos, style="academic", strength="standar
     lower = word.lower()
     lemma_lower = (lemma or lower).lower()
     mapping = CURATED.get(style, {})
-
     choices = mapping.get(lower) or mapping.get(lemma_lower)
+
     if not choices and style == "detailed":
         choices = CURATED["academic"].get(lower) or CURATED["academic"].get(lemma_lower)
 
     if not choices:
         return []
 
-    # Light mode is intentionally conservative.
     if strength == "light":
-        choices = choices[:1]
+        return []
 
-    return [(choice, True) for choice in choices]
+    return [(choice, True) for choice in choices if not is_spelling_variant(word, choice)]
