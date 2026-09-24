@@ -2,3 +2,5 @@ fastapi==0.116.1
 uvicorn[standard]==0.35.0
 spacy==3.8.7
 nltk==3.9.1
+lemminflect==0.2.3
+wordfreq==3.1.1
