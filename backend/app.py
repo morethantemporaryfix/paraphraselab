@@ -5,7 +5,7 @@ from engine.paraphraser import Paraphraser
 
 app = FastAPI(
     title="ParaphraseLab NLP API",
-    version="0.2.0",
+    version="0.3.0",
     description="Deterministic, non-generative NLP paraphrasing engine."
 )
 
@@ -23,7 +23,7 @@ def root():
     return {
         "name": "ParaphraseLab NLP API",
         "status": "online",
-        "engine": "deterministic-nlp-v0.2",
+        "engine": "deterministic-nlp-v0.3",
     }
 
 @app.get("/health")
@@ -31,6 +31,7 @@ def health():
     return {
         "status": "ok",
         "engine_ready": paraphraser.ready,
+        "engine_version": "0.3.0",
         "components": {
             "spacy": True,
             "wordnet": paraphraser.processor.wordnet_ready,
@@ -51,8 +52,5 @@ def paraphrase(request: ParaphraseRequest):
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    except Exception as exc:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Paraphrasing failed: {type(exc).__name__}: {exc}"
-        )
+    except Exception:
+        raise HTTPException(status_code=500, detail="Paraphrasing failed.")
