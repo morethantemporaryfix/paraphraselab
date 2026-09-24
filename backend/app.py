@@ -51,5 +51,8 @@ def paraphrase(request: ParaphraseRequest):
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    except Exception:
-        raise HTTPException(status_code=500, detail="Paraphrasing failed.")
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Paraphrasing failed: {type(exc).__name__}: {exc}"
+        )
