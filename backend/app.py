@@ -1,11 +1,11 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from typing import Literal
-from engine.paraphraser import Paraphraser
+from engine.paraphraser import Paraphraser, ENGINE_VERSION
 
 app = FastAPI(
     title="ParaphraseLab NLP API",
-    version="0.3.0",
+    version=ENGINE_VERSION,
     description="Deterministic, non-generative NLP paraphrasing engine."
 )
 
@@ -23,7 +23,7 @@ def root():
     return {
         "name": "ParaphraseLab NLP API",
         "status": "online",
-        "engine": "deterministic-nlp-v0.3",
+        "engine": f"deterministic-nlp-v{ENGINE_VERSION}",
     }
 
 @app.get("/health")
@@ -31,12 +31,13 @@ def health():
     return {
         "status": "ok",
         "engine_ready": paraphraser.ready,
-        "engine_version": "0.3.0",
+        "engine_version": ENGINE_VERSION,
         "components": {
             "spacy": True,
             "wordnet": paraphraser.processor.wordnet_ready,
             "inflection": True,
             "frequency_filter": True,
+            "curated_templates": True,
         },
     }
 
