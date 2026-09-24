@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Free paraphrasing and writing tools for students. Rewrite clearly while keeping your meaning.">
+<title>ParaphraseLab — Free Student Writing Tools</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="ParaphraseLab home"><span class="logo">P</span><span>ParaphraseLab</span></a>
+  <div class="top-note">Free · No account · Student-focused</div>
+</header>
+
+<main class="shell">
+  <section class="hero">
+    <div class="eyebrow">FREE WRITING TOOLS FOR STUDENTS</div>
+    <h1>Rewrite your work.<br><span>Keep your meaning.</span></h1>
+    <p>Paraphrase sentences and paragraphs, find better words, and compare your changes without signing up.</p>
+  </section>
+
+  <nav class="tabs" aria-label="Tools">
+    <button class="tab active" data-tab="paraphrase">Paraphraser</button>
+    <button class="tab" data-tab="wordfinder">Word Finder</button>
+  </nav>
+
+  <section id="paraphraseTab" class="tool">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="head-left"><label for="inputText">Your text</label><span id="inputCount">0 words</span></div>
+        <button class="ghost" id="clearBtn" type="button">Clear</button>
+      </div>
+      <textarea id="inputText" maxlength="5000" placeholder="Paste a sentence or paragraph here…"></textarea>
+      <div class="panel-foot">
+        <span id="charCount">0 / 5,000</span>
+        <button class="ghost" id="pasteBtn" type="button">Paste</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="control-grid">
+        <div>
+          <label for="style">Style</label>
+          <select id="style">
+            <option value="academic">Academic</option>
+            <option value="clear">Clear & simple</option>
+            <option value="formal">More formal</option>
+            <option value="concise">More concise</option>
+            <option value="detailed">More detailed</option>
+          </select>
+        </div>
+        <div>
+          <label for="strength">Rewrite strength</label>
+          <select id="strength">
+            <option value="light">Light</option>
+            <option value="standard" selected>Standard</option>
+            <option value="strong">Strong</option>
+          </select>
+        </div>
+      </div>
+      <button class="primary" id="paraphraseBtn" type="button"><span id="paraphraseLabel">Paraphrase</span><span>→</span></button>
+    </div>
+
+    <div class="options">
+      <label><input id="preserveCitations" type="checkbox" checked> Preserve citations</label>
+      <label><input id="preserveQuotes" type="checkbox" checked> Preserve quotations</label>
+    </div>
+
+    <div class="panel output-panel">
+      <div class="panel-head">
+        <div class="head-left"><label>Paraphrased text</label><span id="outputCount">0 words</span></div>
+        <div class="actions">
+          <button class="ghost" id="undoBtn" type="button" disabled>Undo</button>
+          <button class="ghost" id="redoBtn" type="button" disabled>Redo</button>
+          <button class="ghost" id="copyBtn" type="button">Copy</button>
+          <button class="ghost" id="downloadBtn" type="button">Download</button>
+        </div>
+      </div>
+      <div id="outputText" class="output empty">Your rewritten text will appear here.</div>
+      <div id="status" class="status" aria-live="polite"></div>
+    </div>
+
+    <div class="compare" id="comparePanel" hidden>
+      <div class="compare-head"><h2>Compare</h2><button class="ghost" id="closeCompare" type="button">Close</button></div>
+      <div class="compare-grid">
+        <article><h3>Original</h3><div id="compareOriginal"></div></article>
+        <article><h3>Paraphrased</h3><div id="compareParaphrase"></div></article>
+      </div>
+    </div>
+
+    <div class="change-summary" id="changeSummary" hidden>
+      <div><strong>Changes made</strong><span id="changeCount"></span></div>
+      <div id="changesList"></div>
+    </div>
+
+    <div class="notice"><span class="info">i</span><span>Use paraphrasing to improve clarity and expression. Keep citations for ideas that came from other sources.</span></div>
+  </section>
+
+  <section id="wordfinderTab" class="tool" hidden>
+    <div class="panel wordfinder">
+      <div class="finder-title">Find a better word</div>
+      <p>Enter a word and, optionally, the sentence it appears in. We'll use the context to suggest alternatives.</p>
+      <label for="finderWord">Word</label>
+      <input id="finderWord" maxlength="50" placeholder="e.g. important">
+      <label for="finderContext">Sentence or context <span>(optional)</span></label>
+      <textarea id="finderContext" maxlength="1000" placeholder="e.g. This is an important finding."></textarea>
+      <div class="finder-controls">
+        <div>
+          <label for="finderStyle">Style</label>
+          <select id="finderStyle">
+            <option value="academic">Academic</option>
+            <option value="clear">Clear & simple</option>
+            <option value="formal">Formal</option>
+          </select>
+        </div>
+        <button class="primary" id="findWordsBtn" type="button">Find alternatives →</button>
+      </div>
+    </div>
+    <div class="results" id="finderResults" hidden>
+      <div class="results-head"><h2>Suggestions</h2><span id="finderMeta"></span></div>
+      <div id="finderList" class="finder-list"></div>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>Built for student writing</h2>
+    <div class="cards">
+      <article><b>01</b><h3>Paraphrase</h3><p>Rewrite a sentence or full paragraph with control over style and strength.</p></article>
+      <article><b>02</b><h3>Find a better word</h3><p>Explore contextual alternatives instead of rewriting everything.</p></article>
+      <article><b>03</b><h3>Review your changes</h3><p>Compare the original and rewritten versions before you use the result.</p></article>
+    </div>
+  </section>
+
+  <footer><span>ParaphraseLab</span><span>Designed for learning, not plagiarism.</span></footer>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
