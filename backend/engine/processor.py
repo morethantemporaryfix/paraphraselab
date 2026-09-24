@@ -61,8 +61,6 @@ class NLPProcessor:
             return None
         if len(candidate) < 3 or len(candidate) > 18:
             return None
-        # Conservative reject list: these are common WordNet false positives
-        # for an academic writing tool.
         if candidate in {
             "thing", "stuff", "person", "someone", "something",
             "object", "entity", "place", "area", "group", "party",
@@ -97,7 +95,6 @@ class NLPProcessor:
         wn_pos = self._wordnet_pos(pos)
         if not wn_pos:
             return None
-
         synsets = wn.synsets(lemma, pos=wn_pos)
         if not synsets:
             return None
@@ -105,15 +102,12 @@ class NLPProcessor:
         context = set(context_key)
         best = None
         best_score = 0.0
-
         for synset in synsets:
             sense_words = set(re.findall(
                 r"[a-z]+",
                 (synset.definition() + " " + " ".join(synset.examples())).lower()
             ))
-            overlap = len(sense_words & context)
-            score = overlap
-
+            score = len(sense_words & context)
             if score > best_score:
                 best_score = score
                 best = synset
@@ -121,8 +115,8 @@ class NLPProcessor:
         return best if best_score >= 1 else None
 
     def wordnet_candidates(self, token):
-        # WordNet remains part of our lexical engine, but paraphrasing uses
-        # only high-confidence adjective/adverb senses at this stage.
+        # WordNet is deliberately kept conservative in the paraphraser.
+        # The Word Finder feature will be able to expose more candidates later.
         if token.pos_ not in {"ADJ", "ADV"}:
             return []
 
@@ -134,27 +128,23 @@ class NLPProcessor:
         if not synset:
             return []
 
-        candidates = []
+        result = []
         for lemma in synset.lemmas():
             candidate = self._safe_candidate(lemma.name())
-            if not candidate:
-                continue
-            if candidate == token.lemma_.lower():
-                continue
-            if self._same_spelling_variant(token.text, candidate):
-                continue
-            candidates.append(candidate)
-
-        return candidates
+            if candidate and candidate != token.lemma_.lower():
+                if not self._same_spelling_variant(token.text, candidate):
+                    result.append(candidate)
+        return result
 
     def protect(self, text, preserve_citations=True, preserve_quotes=True):
         tokens = {}
         working = text
         counter = 0
-
         patterns = []
+
         if preserve_quotes:
             patterns.append(r'"[^"]*"|“[^”]*”')
+
         if preserve_citations:
             patterns.extend([
                 r'\([^()]{1,100},\s*\d{4}[a-z]?\)',
@@ -197,7 +187,6 @@ class NLPProcessor:
                     repl = repl[:1].upper() + repl[1:]
                 phrase_tokens[key] = (match.group(0), repl)
                 return key
-
             working = re.sub(pattern, replace, working, flags=re.IGNORECASE)
 
         return working, phrase_tokens
@@ -216,7 +205,19 @@ class NLPProcessor:
         return restored, changes
 
     def transform(self, doc, style="academic", strength="standard"):
-        from .rules import candidate_replacements
+        from .rules import candidate_replacements, sentence_rewrite
+
+        # Sentence-level templates have priority because they preserve context.
+        if len(list(doc.sents)) == 1:
+            sentence = next(doc.sents).text.strip()
+            template = sentence_rewrite(sentence, style, strength)
+            if template and template.strip() != sentence:
+                return template, [{
+                    "type": "sentence",
+                    "from": sentence,
+                    "to": template,
+                    "source": "curated_template"
+                }]
 
         phrase_working, phrase_tokens = self._apply_phrase_rules(
             doc.text, style, strength
@@ -227,7 +228,6 @@ class NLPProcessor:
         changes = []
 
         for token in doc2:
-            # Phrase and protected placeholders are atomic and must pass through.
             if PHRASE_TOKEN_RE.fullmatch(token.text):
                 output.append(token.text)
                 output.append(token.whitespace_)
@@ -252,30 +252,19 @@ class NLPProcessor:
 
             replacement = None
 
-            # Curated transformations are deterministic and take priority.
             if curated:
-                candidate = curated[0][0]
-                candidate = self._safe_candidate(candidate)
-                if (
-                    candidate
-                    and not self._same_spelling_variant(token.text, candidate)
-                    and candidate.lower() != token.text.lower()
-                ):
+                candidate = self._safe_candidate(curated[0][0])
+                if candidate and not self._same_spelling_variant(token.text, candidate):
                     inflected = getInflection(candidate, tag=token.tag_)
                     replacement = inflected[0] if inflected else candidate
                     replacement = self._preserve_case(token.text, replacement)
 
-            # WordNet fallback is intentionally disabled for the main paraphraser
-            # until a high-confidence contextual scorer is in place. It remains
-            # available as the lexical foundation for the Word Finder feature.
+            # WordNet remains fallback-only and only for a unique safe adjective/adverb.
             if replacement is None and strength == "strong":
                 candidates = self.wordnet_candidates(token)
                 if len(candidates) == 1:
                     candidate = candidates[0]
-                    if (
-                        zipf_frequency(candidate, "en") >= 4.2
-                        and not self._same_spelling_variant(token.text, candidate)
-                    ):
+                    if zipf_frequency(candidate, "en") >= 4.2:
                         inflected = getInflection(candidate, tag=token.tag_)
                         replacement = inflected[0] if inflected else candidate
                         replacement = self._preserve_case(token.text, replacement)
