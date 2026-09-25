@@ -144,7 +144,7 @@ function renderFinder(data){
     const escaped=w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
     if(input.value){
       input.value=input.value.replace(new RegExp(`\\b${escaped}\\b`,"i"),w);
-      setInputStats();$("paraphraserTab").hidden=false;$("wordfinderTab").hidden=true;
+      setInputStats();$("paraphraseTab").hidden=false;$("wordfinderTab").hidden=true;
       document.querySelector('[data-tab="paraphrase"]').click();
     }else{
       navigator.clipboard?.writeText(w);setStatus(`Copied “${w}”.`);
