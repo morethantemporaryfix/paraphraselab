@@ -1,3 +1,4 @@
+// ParaphraseLab production build trigger: 2026-09-25
 const NLP_API = "https://paraphraselab-nlp.onrender.com";
 
 function json(data, status = 200) {
