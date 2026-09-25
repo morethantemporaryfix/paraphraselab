@@ -144,7 +144,7 @@ function renderFinder(data){
     const escaped=w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
     if(input.value){
       input.value=input.value.replace(new RegExp(`\\b${escaped}\\b`,"i"),w);
-      setInputStats();$("paraphraserTab").hidden=false;$("wordfinderTab").hidden=true;
+      setInputStats();$("paraphraseTab").hidden=false;$("wordfinderTab").hidden=true;
       document.querySelector('[data-tab="paraphrase"]').click();
     }else{
       navigator.clipboard?.writeText(w);setStatus(`Copied “${w}”.`);
@@ -152,5 +152,28 @@ function renderFinder(data){
   });
 }
 
-$("menuBtn").onclick=()=>setStatus("Menu links can be added here when the rest of the site is ready.");
+const menuBtn=$("menuBtn"), menuDrawer=$("menuDrawer"), menuBackdrop=$("menuBackdrop"), menuClose=$("menuClose");
+function toggleMenu(open){
+  menuDrawer.classList.toggle("open",open);
+  menuDrawer.setAttribute("aria-hidden",String(!open));
+  menuBtn.setAttribute("aria-expanded",String(open));
+  menuBackdrop.hidden=!open;
+  document.body.classList.toggle("menu-open",open);
+}
+menuBtn.onclick=()=>toggleMenu(true);
+menuClose.onclick=()=>toggleMenu(false);
+menuBackdrop.onclick=()=>toggleMenu(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleMenu(false);});
+menuDrawer.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>toggleMenu(false)));
+
+$("clearFinderBtn").onclick=()=>{
+  $("finderWord").value="";
+  $("finderContext").value="";
+  $("finderResults").hidden=true;
+  $("finderList").innerHTML="";
+  $("finderMeta").textContent="";
+  $("finderWord").focus();
+};
+$("finderWord").addEventListener("keydown",e=>{if(e.key==="Enter")$("findWordsBtn").click();});
+$("finderContext").addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key==="Enter")$("findWordsBtn").click();});
 setInputStats();
