@@ -19,19 +19,50 @@
   <div class="top-meta">
     <span>100% FREE</span>
     <span>NO SIGN UP REQUIRED</span>
-    <button class="menu-btn" id="menuBtn" aria-label="Menu"><i></i><i></i><i></i></button>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="menuDrawer"><i></i><i></i><i></i></button>
   </div>
 </header>
 
-<main class="shell">
+<div class="menu-backdrop" id="menuBackdrop" hidden></div>
+<aside class="menu-drawer" id="menuDrawer" aria-label="Site menu" aria-hidden="true">
+  <div class="menu-drawer-head">
+    <span>PARAPHRASE LAB</span>
+    <button class="menu-close" id="menuClose" type="button" aria-label="Close menu">×</button>
+  </div>
+  <nav>
+    <a href="#top">Home</a>
+    <a href="#tools">Tools</a>
+    <a href="#how-it-works">How it works</a>
+    <a href="#about">About</a>
+  </nav>
+  <div class="menu-note">
+    <strong>Free. No account.</strong>
+    <span>Built with traditional NLP, not generative AI.</span>
+  </div>
+</aside>
+
+<main class="shell" id="top">
   <section class="hero">
     <div class="eyebrow">WELCOME TO</div>
     <h1><span>Paraphrase</span> Lab</h1>
     <p>Paraphrase sentences and paragraphs, find better words, and compare your changes without signing up.</p>
     <div class="notice-banner">THIS TOOL DOES NOT USE AI TO PARAPHRASE.</div>
+    <div class="hero-pills" aria-label="Product highlights">
+      <span>FREE TO USE</span><span>NO SIGN UP</span><span>NLP-BASED</span>
+    </div>
   </section>
 
-  <nav class="tabs" aria-label="Tools">
+  <section class="how-it-works" id="how-it-works" aria-labelledby="howTitle">
+    <div class="section-kicker">HOW IT WORKS</div>
+    <h2 id="howTitle">Three simple steps.</h2>
+    <div class="steps">
+      <article><span>01</span><div><strong>Paste</strong><p>Add your sentence or paragraph.</p></div></article>
+      <article><span>02</span><div><strong>Choose</strong><p>Select a style and rewrite strength.</p></div></article>
+      <article><span>03</span><div><strong>Compare</strong><p>Review the result and changes.</p></div></article>
+    </div>
+  </section>
+
+  <nav class="tabs" id="tools" aria-label="Tools">
     <button class="tab active" data-tab="paraphrase">Paraphraser</button>
     <button class="tab" data-tab="wordfinder">Word Finder</button>
   </nav>
@@ -117,6 +148,7 @@
       <label for="finderContext">Sentence or context <em>(optional)</em></label>
       <textarea id="finderContext" maxlength="1000" placeholder="e.g. This is an important finding."></textarea>
       <div class="finder-controls">
+        <button class="secondary finder-clear" id="clearFinderBtn" type="button">Clear</button>
         <div class="field">
           <label for="finderStyle">Style</label>
           <select id="finderStyle">
@@ -132,6 +164,14 @@
       <div class="panel-head"><div class="panel-title"><strong>SUGGESTIONS</strong><span id="finderMeta"></span></div></div>
       <div id="finderList"></div>
     </div>
+  </section>
+
+  <section class="about" id="about" aria-labelledby="aboutTitle">
+    <div>
+      <div class="section-kicker">ABOUT THE TOOL</div>
+      <h2 id="aboutTitle">Simple language tools, without the black box.</h2>
+    </div>
+    <p>Paraphrase Lab uses a traditional NLP pipeline to transform text and suggest alternatives. It does not call a generative AI model to produce paraphrases.</p>
   </section>
 
   <footer><span>Paraphrase Lab</span><span>Free. No account required.</span></footer>
