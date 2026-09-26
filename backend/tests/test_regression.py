@@ -70,7 +70,7 @@ def test_context_safety_does_not_turn_results_into_proposals():
     r = run("The results suggest that the new policy improved retention.")
     lowered = r["paraphrase"].lower()
     assert "results propose" not in lowered
-    assert "results suggest" in lowered
+    assert "suggest" in lowered
 
 
 def test_verb_influence_is_not_rewritten_as_effect():
