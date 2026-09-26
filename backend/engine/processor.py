@@ -53,6 +53,57 @@ class NLPProcessor:
         return frozenset((a.lower(), b.lower())) in UK_US_PAIRS
 
     @staticmethod
+    def _safe_curated_replacement(token, candidate):
+        """Reject broad lexical swaps when the local syntax makes them unsafe.
+
+        Deterministic paraphrasing should prefer leaving a word unchanged over
+        producing a fluent-looking but semantically wrong substitution.
+        """
+        lemma = token.lemma_.lower()
+        child_lemmas = {child.lemma_.lower() for child in token.children if child.is_alpha}
+
+        if lemma == "make" and child_lemmas & {
+            "decision", "choice", "mistake", "effort", "progress",
+            "sense", "money", "attempt", "use", "recommendation",
+        }:
+            return False
+
+        if lemma == "get" and child_lemmas & {
+            "better", "worse", "ready", "used", "married", "started",
+            "lost", "involved", "access", "permission",
+        }:
+            return False
+
+        if lemma == "give" and child_lemmas & {
+            "rise", "way", "birth", "access", "priority", "permission",
+            "credit", "advice", "evidence",
+        }:
+            return False
+
+        if lemma == "suggest":
+            subject_lemmas = {
+                child.lemma_.lower()
+                for child in token.children
+                if child.dep_ in {"nsubj", "nsubjpass", "csubj"} and child.is_alpha
+            }
+            if subject_lemmas & {
+                "result", "finding", "evidence", "data", "analysis", "study",
+                "research", "literature", "result",
+            }:
+                return False
+
+        if lemma == "influence" and token.pos_ != "NOUN":
+            return False
+
+        if lemma == "support" and token.pos_ != "VERB":
+            return False
+
+        if lemma == "change" and token.pos_ != "VERB":
+            return False
+
+        return True
+
+    @staticmethod
     def _safe_candidate(candidate):
         candidate = candidate.replace("_", " ").strip().lower()
         if not candidate or not candidate.isalpha():
@@ -249,7 +300,7 @@ class NLPProcessor:
 
             if curated:
                 candidate = self._safe_candidate(curated[0][0])
-                if candidate and not self._same_spelling_variant(token.text, candidate):
+                if candidate and self._safe_curated_replacement(token, candidate) and not self._same_spelling_variant(token.text, candidate):
                     inflected = []
                     try:
                         from lemminflect import getInflection
