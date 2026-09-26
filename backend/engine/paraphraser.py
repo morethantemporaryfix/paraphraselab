@@ -117,6 +117,8 @@ class Paraphraser:
                 strength="standard",
             )
             for candidate, _ in curated:
+                if not self.processor._safe_curated_replacement(token, candidate):
+                    continue
                 if candidate.lower() not in seen:
                     candidates.append({
                         "word": candidate,
